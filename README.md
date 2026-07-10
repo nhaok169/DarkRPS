@@ -1,573 +1,160 @@
-# Dark RPS / 暗弈
+# 暗弈 / Dark RPS
 
-一个基于对手出拳习惯分析的石头剪刀布策略辅助 Android App。
+> 记录对手出拳习惯，用轻量策略引擎给出下一局建议的 Android 辅助工具。
 
-本项目不是为了“稳赢”，而是作为一个有趣的本科小作品：通过记录不同对手的出拳历史，使用简单策略算法预测对手下一局可能的手势，并给出克制建议。项目包含本地数据存储、策略引擎、对手档案、对局记录、数据分析，以及可选的黑屏振动模式。
+[![Platform](https://img.shields.io/badge/Platform-Android%208.0%2B-green)](https://developer.android.com)
+[![Kotlin](https://img.shields.io/badge/Kotlin-2.x-blue)](https://kotlinlang.org)
+[![Compose](https://img.shields.io/badge/UI-Jetpack%20Compose-4285F4)](https://developer.android.com/jetpack/compose)
+[![License](https://img.shields.io/badge/License-MIT-lightgrey)](#license)
 
----
+暗弈不是「必胜外挂」，而是一个可完整演示的本科个人作品：为不同对手建档，在对局中记录历史，由本地策略混合引擎预测其下一手并给出克制建议，同时支持黑屏盲操与对局统计分析。
 
-## 1. 项目目标
-
-Dark RPS 希望完成一个完整的小型 Android 应用闭环：
-
-- 记录不同对手的石头剪刀布出拳习惯
-
-- 根据历史数据预测对手下一局可能出拳
-
-- 给出推荐出拳
-
-- 保存对局历史
-
-- 展示统计分析结果
-
-- 后续支持黑屏振动提示模式
+**当前版本：** `v1.0.0` · Room DB `v5`
 
 ---
 
-## 2. 核心功能
+## 功能概览
 
-### V1.0 必做功能
-
-- 对手档案管理
-
-- 普通对局模式
-
-- 记录对手每局出拳
-
-- 根据历史数据给出下一局建议
-
-- 撤销上一局
-
-- 查看当前对手统计数据
-
-- 本地数据库保存历史记录
-
-### V1.5 扩展功能
-
-- 记录自己每局出拳
-
-- 自动计算胜负平
-
-- 对局复盘报告
-
-- AI 建议采纳率统计
-
-- JSON 导入 / 导出
-
-### V2.0 可选功能
-
-- 黑屏盲操模式
-
-- 振动提示
-
-- 策略权重调整
-
-- 图表分析
-
-- 多策略对比实验
+| 模块 | 已实现能力 |
+|------|-----------|
+| **对局** | 选对手 / 快速对局；AI 建议卡片（含简短理由）；撤销、新对局、新对手；本局赢/负/平统计 |
+| **对局模式** | **听 AI 建议**（只记对手，统计预测命中）/ **自主出拳**（记双方出拳）；首局记录后锁定，新对局可切换 |
+| **对手** | 双栏列表；长按多选删除；合并（新建 / 并入已有 / 可选删原记录）；重名校验；双击进分析；选人确认返回 |
+| **分析** | 对手出拳分布；你的出拳分布与赢负平；预测准确率；行为摘要与策略提示 |
+| **策略** | 频率 / 近期趋势 / 模式 三策略权重可调，实时影响建议 |
+| **黑屏** | 听 AI：1/2/3 记对手 + 振动提示建议，4+ 新对局；自主：两轮连击先记自己再记对手；长按退出 |
+| **设置** | 屏幕常亮、振动、黑屏开关、默认对局模式、保留对局历史、使用手册入口 |
 
 ---
 
-## 3. 技术栈
+## 技术栈
 
-- Kotlin
-
-- Jetpack Compose
-
-- Room
-
-- DataStore
-
-- Coroutines / Flow
-
-- MVVM 架构
-
-- Material 3
+- **语言 / UI：** Kotlin · Jetpack Compose · Material 3
+- **架构：** MVVM · 单 Activity · Navigation Compose
+- **数据：** Room (v5) · DataStore Preferences · Coroutines / Flow
+- **策略引擎：** `FrequencyStrategy` · `RecentTrendStrategy` · `PatternStrategy` · `FirstMoveStrategy` → `StrategyMixer`
 
 ---
 
-## 4. 项目结构
+## 项目结构
 
 ```text
-com.darkrps/
-├── MainActivity.kt
-├── DarkRpsApp.kt
-│
-├── core/
-│   ├── model/
-│   │   ├── RpsMove.kt
-│   │   ├── RoundResult.kt
-│   │   └── Prediction.kt
-│   │
-│   ├── config/
-│   │   └── AppConfig.kt
-│   │
-│   └── util/
-│       └── RpsRules.kt
-│
-├── data/
-│   ├── local/
-│   │   ├── AppDatabase.kt
-│   │   ├── dao/
-│   │   │   ├── OpponentDao.kt
-│   │   │   ├── GameDao.kt
-│   │   │   └── RoundDao.kt
-│   │   │
-│   │   └── entity/
-│   │       ├── OpponentEntity.kt
-│   │       ├── GameEntity.kt
-│   │       └── RoundEntity.kt
-│   │
-│   └── repository/
-│       ├── OpponentRepository.kt
-│       ├── GameRepository.kt
-│       └── RoundRepository.kt
-│
-├── engine/
-│   ├── PredictEngine.kt
-│   ├── Strategy.kt
-│   ├── FrequencyStrategy.kt
-│   ├── RecentTrendStrategy.kt
-│   ├── PatternStrategy.kt
-│   └── StrategyMixer.kt
-│
+app/src/main/java/com/darkrps/
+├── core/           # 模型、规则、策略权重配置
+├── data/           # Room 实体/DAO、Repository、DataStore
+├── engine/         # 预测策略与混合器
 ├── feature/
-│   ├── match/
-│   │   ├── MatchScreen.kt
-│   │   ├── MatchViewModel.kt
-│   │   └── MatchUiState.kt
-│   │
-│   ├── opponent/
-│   │   ├── OpponentScreen.kt
-│   │   ├── OpponentViewModel.kt
-│   │   └── OpponentUiState.kt
-│   │
-│   ├── analysis/
-│   │   ├── AnalysisScreen.kt
-│   │   ├── AnalysisViewModel.kt
-│   │   └── Analyzer.kt
-│   │
-│   ├── settings/
-│   │   ├── SettingsScreen.kt
-│   │   └── SettingsViewModel.kt
-│   │
-│   └── blackscreen/
-│       ├── BlackScreen.kt
-│       ├── GestureController.kt
-│       └── VibrationController.kt
-│
-└── navigation/
-    └── AppNavGraph.kt
+│   ├── match/      # 对局页
+│   ├── opponent/   # 对手管理
+│   ├── analysis/   # 数据分析
+│   ├── strategy/   # 策略调参
+│   ├── settings/   # 设置
+│   ├── blackscreen/# 黑屏盲操
+│   └── help/       # 使用手册
+├── navigation/     # 底部 Tab 与路由
+└── ui/             # 主题、开屏动画、眼睛组件
 ```
 
 ---
 
-## 5. 页面设计
+## 快速开始
 
-### 5.1 对局页 Match
+### 环境要求
 
-核心页面。
+- Android Studio Ladybug 或更高版本
+- JDK 17
+- Android SDK 35（`compileSdk = 35`，`minSdk = 26`）
 
-功能：
+### 从源码构建
 
-- 显示当前对手
+```bash
+git clone https://github.com/nhaok169/DarkRPS.git
+cd DarkRPS
 
-- 显示下一局建议
+# Windows
+gradlew.bat assembleDebug
 
-- 显示预测置信度
+# macOS / Linux
+./gradlew assembleDebug
+```
 
-- 记录对手出拳
-
-- 撤销上一局
-
-- 结束本局对战
-
-页面布局：
+Debug APK 输出路径：
 
 ```text
-当前对手：小王
-
-建议下一局出：
-【布】
-
-预测：对手可能出石头
-置信度：62%
-
-[ 对手出了剪刀 ]
-[ 对手出了石头 ]
-[ 对手出了布 ]
-
-[ 撤销上一局 ]   [ 结束对局 ]
+app/build/outputs/apk/debug/app-debug.apk
 ```
+
+### 直接安装
+
+前往 [Releases](https://github.com/nhaok169/DarkRPS/releases) 下载打包好的 ZIP，解压后安装 APK。首次安装需在系统设置中允许「未知来源」。
 
 ---
 
-### 5.2 对手页 Opponent
+## 使用说明
 
-功能：
+### 常规对局
 
-- 创建对手
+1. 在**对手**页创建或选择对手（也可使用**快速对局**）。
+2. 进入**对局**页，选择 **听 AI 建议** 或 **自主出拳**。
+3. 每局记录出拳后，查看 AI 建议与置信度；可随时撤销。
+4. 结束后在**分析**页查看该对手的长期习惯与你的战绩。
 
-- 编辑对手名称和备注
+### 黑屏盲操
 
-- 删除对手
+在设置中开启黑屏模式后，对局页可进入全黑界面：
 
-- 选择当前对手
-
-- 查看对手总局数和最近对局时间
-
----
-
-### 5.3 分析页 Analysis
-
-功能：
-
-- 总局数
-
-- 对手出拳分布
-
-- 用户胜率
-
-- AI 预测准确率
-
-- AI 建议理论胜率
-
-- 对手行为摘要
-
-示例文案：
-
-```text
-对手最常出石头，占比 43%。
-
-最近 10 局中，对手明显偏向布。
-
-当前策略建议：
-下局优先出剪刀。
-```
+| 模式 | 手势 | 说明 |
+|------|------|------|
+| 听 AI | 连击 1 / 2 / 3 | 记录对手 石头 / 剪刀 / 布 |
+| 听 AI | 连击 4+ | 开始新对局（保持黑屏） |
+| 听 AI | — | 建议以振动反馈；长按退出 |
+| 自主出拳 | 第一轮 1/2/3 | 记录你的出拳 |
+| 自主出拳 | 第二轮 1/2/3 | 记录对手出拳 |
+| 自主出拳 | 连击 4+ | 新对局；无振动；长按退出 |
 
 ---
 
-### 5.4 设置页 Settings
+## 策略引擎
 
-功能：
+引擎根据历史 `RoundEntity` 列表，由多个策略分别给出预测，再按权重投票输出最终建议：
 
-- 开启 / 关闭振动
+- **FrequencyStrategy** — 全局出拳频率最高项
+- **RecentTrendStrategy** — 近期 N 局偏向
+- **PatternStrategy** — 简单重复模式检测
+- **FirstMoveStrategy** — 无历史时的起手策略
 
-- 开启 / 关闭黑屏模式入口
-
-- 策略参数设置
-
-- 数据导出
-
-- 清空本地数据
+权重可在**策略**页滑动调整，持久化到 DataStore。
 
 ---
 
-## 6. 数据模型
+## 数据模型（简要）
 
-### RpsMove
-
-```kotlin
-enum class RpsMove {
-    ROCK,
-    PAPER,
-    SCISSORS
-}
-```
-
-### RoundResult
-
-```kotlin
-enum class RoundResult {
-    WIN,
-    LOSE,
-    DRAW
-}
-```
-
-### Prediction
-
-```kotlin
-data class Prediction(
-    val predictedOpponentMove: RpsMove,
-    val suggestedMove: RpsMove,
-    val confidence: Float,
-    val reason: String
-)
-```
+| 表 | 关键字段 |
+|----|---------|
+| `opponents` | 名称、备注、创建/更新时间 |
+| `games` | 对手 ID、起止时间、`recordingMode` |
+| `rounds` | 双方出拳、AI 预测/建议、胜负结果、局序号 |
 
 ---
 
-## 7. 数据库设计
+## 后续扩展
 
-### OpponentEntity
+以下为已验证方向、尚未实现的改进点：
 
-```kotlin
-@Entity(tableName = "opponents")
-data class OpponentEntity(
-    @PrimaryKey(autoGenerate = true)
-    val id: Long = 0,
-    val name: String,
-    val note: String = "",
-    val createdAt: Long,
-    val updatedAt: Long
-)
-```
-
-### GameEntity
-
-```kotlin
-@Entity(tableName = "games")
-data class GameEntity(
-    @PrimaryKey(autoGenerate = true)
-    val id: Long = 0,
-    val opponentId: Long?,
-    val startTime: Long,
-    val endTime: Long? = null
-)
-```
-
-### RoundEntity
-
-```kotlin
-@Entity(tableName = "rounds")
-data class RoundEntity(
-    @PrimaryKey(autoGenerate = true)
-    val id: Long = 0,
-    val gameId: Long,
-    val roundNumber: Int,
-    val opponentMove: RpsMove,
-    val userMove: RpsMove? = null,
-    val aiPredictedOpponentMove: RpsMove?,
-    val aiSuggestedMove: RpsMove?,
-    val result: RoundResult? = null,
-    val createdAt: Long
-)
-```
+- **策略升级：** Markov 转移矩阵 / WSLR 等可量化策略，替代或补充当前启发式混合
+- **效果评估：** A/B 对比不同策略配置的实际胜率与预测命中率
+- **数据互通：** JSON / CSV 导入导出，便于备份与实验
+- **发布链路：** Release 签名配置、R8 混淆、GitHub Actions 自动构建
+- **体验增强：** 分析页图表可视化、多设备云同步（可选）
 
 ---
 
-## 8. 策略引擎设计
+## License
 
-### Strategy 接口
-
-```kotlin
-interface Strategy {
-    val name: String
-
-    fun predict(history: List<RoundEntity>): Prediction?
-}
-```
-
-### 内置策略
-
-#### FrequencyStrategy
-
-统计对手最常出的手势。
-
-```text
-如果对手最常出石头，则建议出布。
-```
-
-#### RecentTrendStrategy
-
-只看最近 N 局。
-
-```text
-如果最近 5 局中对手 3 次出布，则认为下一局继续出布概率较高。
-```
-
-#### PatternStrategy
-
-检测简单重复模式。
-
-```text
-石头 - 剪刀 - 石头 - 剪刀
-下一局可能继续出石头。
-```
-
-### StrategyMixer
-
-综合多个策略结果。
-
-```kotlin
-class StrategyMixer(
-    private val strategies: List<Strategy>
-) {
-    fun predict(history: List<RoundEntity>): Prediction {
-        // 1. 收集各策略预测
-        // 2. 按权重投票
-        // 3. 输出最终建议
-    }
-}
-```
+MIT — 详见仓库内 LICENSE 文件（如未添加，默认保留作者署名即可自由使用与学习）。
 
 ---
 
-## 9. App 使用流程
-
-### 普通模式
-
-1. 选择或创建对手。
-
-2. 进入对局页。
-
-3. 观察对手本局出了什么。
-
-4. 点击对应按钮记录。
-
-5. App 根据历史数据给出下一局建议。
-
-6. 对局结束后进入分析页查看统计。
-
-### 黑屏模式，后续版本
-
-1. 长按进入黑屏。
-
-2. 单指 1/2/3 连击记录对手手势。
-
-3. App 用振动提示建议。
-
-4. 上滑退出黑屏。
-
----
-
-## 10. 开发计划
-
-### Phase 1：基础项目搭建
-
-- 创建 Android 项目
-
-- 配置 Compose
-
-- 配置 Room
-
-- 搭建底部导航
-
-- 完成基础数据模型
-
-### Phase 2：对手管理
-
-- 对手列表
-
-- 新增对手
-
-- 编辑对手
-
-- 删除对手
-
-- 选择当前对手
-
-### Phase 3：普通对局
-
-- 对局页
-
-- 记录对手出拳
-
-- 撤销上一局
-
-- 保存对局历史
-
-### Phase 4：策略引擎
-
-- 实现 FrequencyStrategy
-
-- 实现 RecentTrendStrategy
-
-- 实现 PatternStrategy
-
-- 实现 StrategyMixer
-
-- 页面展示建议和原因
-
-### Phase 5：分析页
-
-- 总局数
-
-- 手势分布
-
-- 建议命中率
-
-- 理论胜率
-
-- 对手画像摘要
-
-### Phase 6：黑屏模式
-
-- 黑屏页面
-
-- 单指连击识别
-
-- 振动提示
-
-- 退出手势
-
----
-
-## 11. 开发优先级
-
-建议先按这个顺序做：
-
-```text
-1. 数据模型
-2. Room 数据库
-3. 对手管理
-4. 普通对局页
-5. 简单频率策略
-6. 分析页
-7. 最近趋势策略
-8. 模式策略
-9. 设置页
-10. 黑屏模式
-```
-
-不要一开始做黑屏模式。  
-先把普通 App 闭环做出来，后面再做盲操会稳很多。
-
----
-
-## 12. 项目亮点
-
-- 小而完整的 Android 应用
-
-- 有明确数据闭环
-
-- 有本地数据库
-
-- 有策略算法
-
-- 有统计分析
-
-- 有可扩展空间
-
-- 适合作为本科期间个人作品
-
----
-
-## 13. 后续扩展想法
-
-- 策略权重可视化调整
-
-- 不同策略胜率对比
-
-- 对手行为画像
-
-- CSV / JSON 导出
-
-- 图表分析
-
-- 黑屏振动交互
-
-- 简单训练模式
-
-- 本地轻量模型预测
-
----
-
-## 14. 当前版本目标
-
-V1.0 的目标不是“预测特别准”，而是完成一个稳定、可展示、可迭代的项目：
-
-> 用户可以创建对手，记录对手出拳，App 根据历史习惯给出下一局建议，并在分析页展示对手行为数据。
-
-这是最适合你现在开始开发的版本。
+<p align="center">
+  <sub>本科个人作品 · 仅供学习与交流</sub>
+</p>

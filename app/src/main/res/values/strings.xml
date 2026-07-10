@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<resources>
+
+    <string name="app_name">暗弈</string>
+
+    <string name="nav_match">对局</string>
+
+    <string name="nav_opponent">对手</string>
+
+    <string name="nav_strategy">策略</string>
+
+    <string name="nav_analysis">分析</string>
+
+    <string name="nav_settings">设置</string>
+
+    <string name="move_rock">石头</string>
+
+    <string name="move_paper">布</string>
+
+    <string name="move_scissors">剪刀</string>
+
+    <string name="no_opponent_selected">正在准备对局…</string>
+
+    <string name="new_quick_match">新对局</string>
+
+    <string name="suggestion_first_round">首局建议出（同步出拳）</string>
+
+    <string name="setting_vibration">振动提示</string>
+
+    <string name="setting_vibration_hint">黑屏模式下用 1/2/3 次短脉冲表示建议手势（石头/剪刀/布）</string>
+
+    <string name="setting_black_screen">默认黑屏模式</string>
+
+    <string name="setting_black_screen_hint">进入对局时优先使用黑屏盲操（仍可手动切换）</string>
+
+    <string name="setting_keep_history">保留完整对局记录</string>
+
+    <string name="setting_keep_history_hint">默认关闭：结束对局后只保留回合统计，不保留每局元数据。开启后可回溯每一场对局。</string>
+
+    <string name="black_screen_gesture_help">听 AI：连击 1/2/3 记录对手，振动提示建议。自主出拳：先连击记自己，再连击记对手，无振动。两种模式均为 4 次及以上新对局，长按退出。</string>
+
+    <string name="opponent_two_column_hint">左：对手档案 · 右：快速对局。长按多选后点「合并」：可合并为新对手或并入已有对手；也可点左侧对手名快速合并。双击进入分析（快捷）。命名对手不可重名。</string>
+
+    <string name="new_opponent">新对手</string>
+
+    <string name="opponent_empty_hint">暂无档案。对局页开始玩后会自动出现快速对局记录。</string>
+
+    <string name="merge_opponent">合并归档</string>
+
+    <string name="merge_opponent_title">合并到对手档案</string>
+
+    <string name="merge_no_target">请先创建命名对手，再执行合并。</string>
+
+    <string name="create_opponent">新建对手</string>
+
+    <string name="opponent_name">对手名称</string>
+
+    <string name="save">保存</string>
+
+    <string name="cancel">取消</string>
+
+    <string name="delete">删除</string>
+
+    <string name="undo_round">撤销上一局</string>
+
+    <string name="confidence">置信度</string>
+
+    <string name="suggestion">建议下一局出</string>
+
+    <string name="prediction">预测：对手可能出</string>
+
+    <string name="current_opponent">当前对手</string>
+
+    <string name="record_opponent_move">记录对手出拳</string>
+    <string name="record_my_move">记录你这局出拳</string>
+    <string name="mode_locked_hint">本局已开始，模式已锁定；点「新对局」可切换</string>
+
+    <string name="keep_screen_on">保持屏幕常亮</string>
+
+    <string name="keep_screen_off">关闭屏幕常亮</string>
+
+    <string name="setting_keep_screen_on">对局时保持屏幕常亮</string>
+
+    <string name="setting_keep_screen_on_hint">类似系统「不熄屏」，对局页防止自动锁屏（可在对局页左上角快捷切换）</string>
+
+    <string name="enter_black_screen">进入黑屏模式</string>
+
+    <string name="exit_black_screen">退出黑屏模式</string>
+
+    <string name="user_manual_title">使用手册</string>
+
+    <string name="user_manual_entry_hint">快速了解对局、对手、黑屏、策略与分析页怎么用</string>
+
+    <string name="strategy_intro">暗弈用三种子策略投票：频率（对手最常出什么）、近期趋势（最近几局偏向）、模式（重复出拳序列）。首局无历史时建议同步出布。最终建议 = 加权投票后取克制对手预测的手势。</string>
+
+    <string name="strategy_tuning_guide">频率权重调高：更相信长期习惯；近期权重调高：更跟最近几局；模式权重调高：更抓重复套路。对手风格稳定时提高频率；爱变招时提高近期；有明显循环时提高模式。可在「按对手覆盖」为特定对手单独保存参数。</string>
+
+    <string name="help_section_match_title">对局页</string>
+
+    <string name="help_section_match_body">进入对局时眼睛先闭后睁。先看建议再记录对手出拳。左上角可切换屏幕常亮；右上角进黑屏盲操。底部三键：撤销、新对局、新对手。</string>
+
+    <string name="help_section_opponent_title">对手页</string>
+
+    <string name="help_section_opponent_body">左栏命名对手，右栏快速对局。长按多选 →「合并」可合并为新对手或并入已有对手，可选是否删除原记录；点左侧对手名可快速合并。双击进入分析（快捷）。</string>
+
+    <string name="help_section_black_screen_title">黑屏模式</string>
+
+    <string name="help_section_black_screen_body">连击 1/2/3 次记录石头/剪刀/布；连击 4 次及以上新建对局且保持黑屏。短脉冲振动提示建议。长按退出黑屏。</string>
+
+    <string name="help_section_strategy_title">策略页</string>
+
+    <string name="help_section_strategy_body">查看当前混合策略说明，调节全局权重；也可为当前选中对手启用专属参数。调参后保存，对局建议会立即按新权重计算。</string>
+
+    <string name="help_section_analysis_title">分析页</string>
+
+    <string name="help_section_analysis_body">分析页顶部下拉选择要分析的对手；也可点「使用当前对局对手」。对手页双击只是快捷跳转，各底部 Tab 以页面自身逻辑为准。</string>
+
+</resources>
+
